@@ -101,6 +101,7 @@
 import { ref, onBeforeMount, computed } from "vue";
 import BlockEditorFieldNode from "../BlockEditorFieldNode/BlockEditorFieldNode.vue";
 import type { EditorFieldConfig } from "../../util/fieldConfig";
+import { useClearOn } from "../../util/clearOn";
 import {
    BarsArrowDownIcon,
    BarsArrowUpIcon,
@@ -129,6 +130,12 @@ const fieldValue = computed({
       fieldValueModel.value = value;
    },
 });
+
+useClearOn(
+   () => fieldValue.value,
+   () => props.fieldConfig.repeaterFields,
+   () => props.editable
+);
 
 // Track open repeater items
 const openRepeaterItems = ref<string[]>([]);

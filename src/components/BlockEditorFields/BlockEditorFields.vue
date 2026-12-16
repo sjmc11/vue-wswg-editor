@@ -45,6 +45,7 @@
 import { ref, computed, onBeforeMount, watch } from "vue";
 import BlockEditorFieldNode from "../BlockEditorFieldNode/BlockEditorFieldNode.vue";
 import type { EditorFieldConfig } from "../../util/fieldConfig";
+import { useClearOn } from "../../util/clearOn";
 
 const blockData = defineModel<any>();
 const activeFieldGroup = ref<string>("");
@@ -61,6 +62,13 @@ const { fields, editable, activeTab, transientData } = defineProps<{
 function fieldTarget(fieldConfig: EditorFieldConfig): Record<string, any> {
    return fieldConfig?.transient && transientData ? transientData : blockData.value;
 }
+
+useClearOn(
+   () => [blockData.value],
+   () => fields,
+   () => editable,
+   () => transientData
+);
 
 /**
  * Check if a field's conditions are met
