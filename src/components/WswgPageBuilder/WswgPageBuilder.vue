@@ -42,7 +42,7 @@
                <BrowserNavigation v-if="showBrowserBar" class="browser-navigation-bar" :url="url" />
                <IframePreview
                   ref="previewRef"
-                  :pageData="pageData"
+                  :pageData="previewPageData"
                   :activeBlock="activeBlock"
                   :hoveredBlockId="hoveredBlockId"
                   :viewport="editorViewport"
@@ -57,7 +57,7 @@
                   @block-reorder="handleBlockReorder"
                   @block-add="handleBlockAdd"
                   @click-partial="handleClickPartial"
-               @omit-blocks-changed="handleOmitBlocksChanged"
+                  @omit-blocks-changed="handleOmitBlocksChanged"
                >
                   <template #empty>
                      <slot name="empty" />
@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onBeforeMount, computed, watch, useAttrs, useSlots } from "vue";
+import { ref, reactive, provide, onBeforeMount, computed, watch, useAttrs, useSlots } from "vue";
 
 defineOptions({ inheritAttrs: false });
 
@@ -104,6 +104,7 @@ import IframePreview from "../IframePreview/IframePreview.vue";
 import { initialiseRegistry, getUsableBlock, themeLayouts } from "../../util/theme-registry";
 import type { Block } from "../../types/Block";
 import { toSnakeCase } from "../../util/helpers";
+import { TRANSIENT_FIELDS_KEY, applyTransientValues, type TransientFieldStore } from "../../util/transientFields";
 import { onKeyStroke, onClickOutside } from "@vueuse/core";
 
 const props = withDefaults(
@@ -150,6 +151,24 @@ const iframeExtraProps = computed(() => ({
 
 // Model value for the JSON page data
 const pageData = defineModel<Record<string, any>>();
+
+// Values for `transient` fields live here instead of in pageData, so they are never saved
+const transientValues = reactive<TransientFieldStore>({ blocks: {}, settings: {} });
+provide(TRANSIENT_FIELDS_KEY, transientValues);
+
+watch(
+   () => activeBlock.value?.id,
+   (blockId) => {
+      if (blockId && !transientValues.blocks[blockId]) {
+         transientValues.blocks[blockId] = {};
+      }
+   },
+   { immediate: true }
+);
+
+const previewPageData = computed(() =>
+   applyTransientValues(pageData.value, transientValues, props.blocksKey, props.settingsKey)
+);
 
 // Apply the sidebar width from the resize handle
 function handleSidebarWidth(width: number) {
@@ -205,6 +224,7 @@ async function handleAddBlock(blockType: string, insertIndex?: number) {
    if (blockComponent?.props) {
       // loop props and set their default value
       Object.entries(blockComponent.props).forEach(([key, value]: [string, any]) => {
+         if (blockComponent.fields?.[key]?.transient) return;
          if (value.default) {
             if (typeof value.default === "function") {
                newBlock[key as keyof typeof newBlock] = value.default();

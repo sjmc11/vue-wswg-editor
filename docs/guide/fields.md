@@ -92,6 +92,7 @@ Custom field components can be used in block fields using the `custom` field typ
 | `rows`        | `number`                      | Rows for textarea                                     |
 | `validator`   | `ValidatorFunction`           | Custom validation function                            |
 | `conditions`  | `(blockData: any) => boolean` | Condition function to show/hide field dynamically     |
+| `transient`   | `boolean`                     | Editor-only value, never saved to the page data       |
 | `component`   | `Component`                   | Custom component for `custom` type                    |
 | `valueSuffix` | `string`                      | Suffix to display after range value (e.g., "px", "%") |
 | `responsive`  | `boolean`                     | Whether image is responsive                           |
@@ -257,6 +258,38 @@ export default {
 ### Conditions and Field Groups
 
 If every field within a [field group](#field-options) is conditionally hidden, the group tab itself is automatically removed from the sidebar. It will reappear as soon as at least one field in the group becomes visible again.
+
+## Transient (Editor-Only) Fields
+
+Set `transient: true` on a field to make it a preview control. Its value is passed to the block (or layout) in the editor preview, but it is never written to the page data, so it is not saved and has no effect when the page is rendered outside the editor.
+
+This is useful for previewing states the block normally decides for itself, such as an empty state when fetched data comes back empty:
+
+```typescript
+export default {
+   title: createField.text({ label: "Title" }),
+
+   previewEmptyState: createField.boolean({
+      label: "Preview empty state",
+      description: "Editor only. Not saved with the page.",
+      transient: true,
+   }),
+};
+```
+
+```vue
+<script setup lang="ts">
+const props = defineProps<{ title?: string; previewEmptyState?: boolean }>();
+const { data } = useFetchSomething();
+const showEmptyState = computed(() => props.previewEmptyState || !data.value?.length);
+</script>
+```
+
+Notes:
+
+- Transient values are reset when the editor is reloaded, and are not shared between blocks.
+- Transient values are visible to `conditions`, so other fields can show/hide based on them.
+- `transient` applies to top-level block and page settings fields. It is ignored for fields nested inside a `repeater` or `object`.
 
 ## Repeater Item Labels
 

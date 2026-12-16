@@ -21,7 +21,7 @@
       >
          <div v-for="(fieldConfig, fieldName) in editorFields" :key="String(fieldName)" class="prop-field">
             <BlockEditorFieldNode
-               v-model="blockData[String(fieldName)]"
+               v-model="fieldTarget(fieldConfig)[String(fieldName)]"
                :fieldConfig="fieldConfig"
                :fieldName="String(fieldName)"
                :editable="editable"
@@ -48,13 +48,19 @@ import type { EditorFieldConfig } from "../../util/fieldConfig";
 
 const blockData = defineModel<any>();
 const activeFieldGroup = ref<string>("");
-const { fields, editable, activeTab } = defineProps<{
+const { fields, editable, activeTab, transientData } = defineProps<{
    fields?: Record<string, EditorFieldConfig>;
    editable: boolean;
    isLayoutBlock?: boolean;
    nested?: boolean;
    activeTab?: string;
+   // Storage for `transient` field values (kept out of blockData so they are never saved)
+   transientData?: Record<string, any>;
 }>();
+
+function fieldTarget(fieldConfig: EditorFieldConfig): Record<string, any> {
+   return fieldConfig?.transient && transientData ? transientData : blockData.value;
+}
 
 /**
  * Check if a field's conditions are met
@@ -63,7 +69,7 @@ const { fields, editable, activeTab } = defineProps<{
 function isFieldVisible(fieldConfig: EditorFieldConfig): boolean {
    if (!fieldConfig?.conditions) return true;
    if (!blockData.value) return true;
-   return fieldConfig.conditions(blockData.value);
+   return fieldConfig.conditions(transientData ? { ...blockData.value, ...transientData } : blockData.value);
 }
 
 const editorFields = computed(() => {
