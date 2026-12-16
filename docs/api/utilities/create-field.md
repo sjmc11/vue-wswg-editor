@@ -311,6 +311,7 @@ All field types accept these common options:
 | `group`              | `string`                                                | Group field in sidebar                                                                                                 |
 | `clearable`          | `boolean`                                               | Show clear button                                                                                                      |
 | `clearOn`            | `string \| string[]`                                    | Clear this field when sibling key(s) change. See [Clearing Fields](/guide/fields#clearing-fields-when-another-changes) |
+| `transient`          | `boolean`                                               | Editor-only value, never saved to the page data. See [Transient Fields](/guide/fields#transient-editor-only-fields)    |
 | `validator`          | `ValidatorFunction`                                     | Custom validation function                                                                                             |
 | `conditions`         | `(blockData: any) => boolean`                           | Show/hide field based on block data. See [Conditional Fields](/guide/fields#conditional-fields)                        |
 | `minLength`          | `number`                                                | Minimum string length                                                                                                  |

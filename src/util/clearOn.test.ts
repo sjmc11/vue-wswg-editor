@@ -11,13 +11,19 @@ const fields: Record<string, EditorFieldConfig> = {
    title: createField.text(),
 };
 
-function setup(items: () => any[], editable = ref(true), fieldConfig = fields) {
+function setup(
+   items: () => any[],
+   editable = ref(true),
+   fieldConfig = fields,
+   transientData?: () => Record<string, any> | undefined
+) {
    const scope = effectScope();
    scope.run(() =>
       useClearOn(
          items,
          () => fieldConfig,
-         () => editable.value
+         () => editable.value,
+         transientData
       )
    );
    return scope;
@@ -135,6 +141,69 @@ describe("useClearOn", () => {
          await nextTick();
 
          expect(items.value.map((item) => item.image)).toEqual(["1.png", "3.png"]);
+      });
+   });
+
+   describe("transient fields", () => {
+      const transientFields: Record<string, EditorFieldConfig> = {
+         previewEmpty: createField.boolean({ transient: true }),
+         type: createField.select([], { label: "Type" }),
+         image: createField.image({ clearOn: "previewEmpty" }),
+         previewNote: createField.text({ transient: true, clearOn: "type" }),
+      };
+
+      it("clears a saved field when a watched transient key changes, without writing the transient key", async () => {
+         const data = reactive<any>({ type: "a", image: "img.png" });
+         const transient = reactive<any>({ previewEmpty: false, previewNote: "keep" });
+         setup(
+            () => [data],
+            ref(true),
+            transientFields,
+            () => transient
+         );
+
+         transient.previewEmpty = true;
+         await nextTick();
+
+         expect(data.image).toBeNull();
+         expect(transient.previewEmpty).toBe(true);
+         expect("previewEmpty" in data).toBe(false);
+      });
+
+      it("clears a transient field in the editor store when a saved sibling changes", async () => {
+         const data = reactive<any>({ type: "a", image: "img.png" });
+         const transient = reactive<any>({ previewEmpty: false, previewNote: "note" });
+         setup(
+            () => [data],
+            ref(true),
+            transientFields,
+            () => transient
+         );
+
+         data.type = "b";
+         await nextTick();
+
+         expect(transient.previewNote).toBeNull();
+         expect("previewNote" in data).toBe(false);
+         expect(data.image).toBe("img.png");
+      });
+
+      it("does not clear when the transient store is replaced", async () => {
+         const data = reactive<any>({ type: "a", image: "img.png" });
+         const storeA = reactive<any>({ previewEmpty: false });
+         const storeB = reactive<any>({ previewEmpty: true });
+         const activeStore = ref(storeA);
+         setup(
+            () => [data],
+            ref(true),
+            transientFields,
+            () => activeStore.value
+         );
+
+         activeStore.value = storeB;
+         await nextTick();
+
+         expect(data.image).toBe("img.png");
       });
    });
 });

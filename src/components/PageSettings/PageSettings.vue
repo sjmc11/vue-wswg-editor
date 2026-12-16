@@ -29,14 +29,16 @@
             :editable="true"
             :isLayoutBlock="true"
             :activeTab="activeTab"
+            :transientData="transientValues?.settings"
          />
       </div>
    </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeMount, onMounted, ref } from "vue";
+import { computed, inject, onBeforeMount, onMounted, ref } from "vue";
 import { themeLayouts } from "../../util/theme-registry";
+import { TRANSIENT_FIELDS_KEY } from "../../util/transientFields";
 import BlockEditorFields from "../BlockEditorFields/BlockEditorFields.vue";
 
 const emit = defineEmits<{
@@ -45,6 +47,7 @@ const emit = defineEmits<{
 
 const pageData = defineModel<any>();
 const pageSettingsFields = ref<any>({});
+const transientValues = inject(TRANSIENT_FIELDS_KEY, undefined);
 
 const props = withDefaults(
    defineProps<{

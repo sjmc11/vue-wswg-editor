@@ -85,10 +85,19 @@ export interface EditorFieldConfig {
    conditions?: (blockData: any, repeaterBlockData?: any) => boolean;
    /**
     * When any of these sibling field keys change, this field's value is cleared (set to `null`).
-    * Keys are resolved on the same data object as this field (block/settings data, or the
-    * current repeater item when nested inside a repeater).
+    * Keys are resolved on the same data object as this field (block/settings data, the
+    * current repeater item when nested inside a repeater, or the object value when nested
+    * inside an object field). A watched key or cleared field marked `transient` uses the
+    * editor-only store instead of the page data.
     */
    clearOn?: string | string[];
+   /**
+    * Editor-only field. Its value is passed to the block in the editor preview but is never
+    * written to the page data, so it is not saved or rendered outside the editor.
+    * Useful for preview toggles such as "Show empty state". Only applies to top-level
+    * block and page settings fields (not fields nested in repeaters or objects).
+    */
+   transient?: boolean;
 }
 
 /**
