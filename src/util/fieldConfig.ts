@@ -83,6 +83,13 @@ export interface EditorFieldConfig {
    // - For fields inside a repeater, `blockData` is the containing block/settings data and
    //   `repeaterBlockData` is the current repeater item's data.
    conditions?: (blockData: any, repeaterBlockData?: any) => boolean;
+   /**
+    * Editor-only field. Its value is passed to the block in the editor preview but is never
+    * written to the page data, so it is not saved or rendered outside the editor.
+    * Useful for preview toggles such as "Show empty state". Only applies to top-level
+    * block and page settings fields (not fields nested in repeaters or objects).
+    */
+   transient?: boolean;
 }
 
 /**

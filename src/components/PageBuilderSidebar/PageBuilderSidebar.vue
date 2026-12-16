@@ -42,6 +42,7 @@
             v-model="computedActiveBlock.data"
             :fields="computedActiveBlock.fields"
             :editable="editable"
+            :transientData="transientValues?.blocks[activeBlock.id]"
          />
       </div>
       <!-- Add block menu -->
@@ -84,8 +85,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { getUsableBlock } from "../../util/theme-registry";
+import { TRANSIENT_FIELDS_KEY } from "../../util/transientFields";
 import type { Block } from "../../types/Block";
 import BlockBrowser from "../BlockBrowser/BlockBrowser.vue";
 import BlockEditorFields from "../BlockEditorFields/BlockEditorFields.vue";
@@ -100,6 +102,8 @@ const hoveredBlockId = defineModel<string | null>("hoveredBlockId");
 const showPageSettings = defineModel<boolean>("showPageSettings");
 const showAddBlockMenu = defineModel<boolean>("showAddBlockMenu");
 const editorViewport = defineModel<"desktop" | "mobile">("editorViewport");
+
+const transientValues = inject(TRANSIENT_FIELDS_KEY, undefined);
 
 // Props
 const props = withDefaults(
