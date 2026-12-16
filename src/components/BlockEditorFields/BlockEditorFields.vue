@@ -45,6 +45,7 @@
 import { ref, computed, onBeforeMount, watch } from "vue";
 import BlockEditorFieldNode from "../BlockEditorFieldNode/BlockEditorFieldNode.vue";
 import type { EditorFieldConfig } from "../../util/fieldConfig";
+import { useClearOn } from "../../util/clearOn";
 
 const blockData = defineModel<any>();
 const activeFieldGroup = ref<string>("");
@@ -55,6 +56,12 @@ const { fields, editable, activeTab } = defineProps<{
    nested?: boolean;
    activeTab?: string;
 }>();
+
+useClearOn(
+   () => [blockData.value],
+   () => fields,
+   () => editable
+);
 
 /**
  * Check if a field's conditions are met

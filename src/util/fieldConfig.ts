@@ -83,6 +83,12 @@ export interface EditorFieldConfig {
    // - For fields inside a repeater, `blockData` is the containing block/settings data and
    //   `repeaterBlockData` is the current repeater item's data.
    conditions?: (blockData: any, repeaterBlockData?: any) => boolean;
+   /**
+    * When any of these sibling field keys change, this field's value is cleared (set to `null`).
+    * Keys are resolved on the same data object as this field (block/settings data, or the
+    * current repeater item when nested inside a repeater).
+    */
+   clearOn?: string | string[];
 }
 
 /**

@@ -92,6 +92,7 @@ Custom field components can be used in block fields using the `custom` field typ
 | `rows`        | `number`                      | Rows for textarea                                     |
 | `validator`   | `ValidatorFunction`           | Custom validation function                            |
 | `conditions`  | `(blockData: any) => boolean` | Condition function to show/hide field dynamically     |
+| `clearOn`     | `string \| string[]`          | Clear this field when sibling key(s) change           |
 | `component`   | `Component`                   | Custom component for `custom` type                    |
 | `valueSuffix` | `string`                      | Suffix to display after range value (e.g., "px", "%") |
 | `responsive`  | `boolean`                     | Whether image is responsive                           |
@@ -257,6 +258,59 @@ export default {
 ### Conditions and Field Groups
 
 If every field within a [field group](#field-options) is conditionally hidden, the group tab itself is automatically removed from the sidebar. It will reappear as soon as at least one field in the group becomes visible again.
+
+## Clearing Fields When Another Changes
+
+Use `clearOn` to unset a field when one or more sibling fields change. Pass a field key string or an array of keys. When any of those keys change on the same data object, this field's value is set to `null` (same as the Clear button).
+
+Keys are resolved on:
+
+- The **block/settings data** for top-level fields
+- The **current repeater item** for fields inside a repeater
+- The **object value** for fields inside an `object` field
+
+```typescript
+export default {
+   type: createField.select(
+      [
+         { label: "Text card", value: "card_base", id: "card_base" },
+         { label: "Image card", value: "card_image", id: "card_image" },
+      ],
+      { label: "Card type", default: "card_base" }
+   ),
+
+   image: createField.image({
+      label: "Image",
+      clearOn: "type", // cleared when card type changes
+      conditions: (blockData) => blockData.type === "card_image",
+   }),
+
+   // Or watch multiple keys:
+   // clearOn: ["type", "layout"],
+};
+```
+
+Inside a repeater, the same option watches sibling keys on that item:
+
+```typescript
+cards: createField.repeater(
+   {
+      type: createField.select(/* ... */, { label: "Card type", default: "card_base" }),
+      image: createField.image({
+         label: "Image",
+         clearOn: "type",
+         conditions: (_blockData, item) => item.type === "card_image",
+      }),
+   },
+   { label: "Cards" }
+),
+```
+
+Notes:
+
+- Fields are cleared even when they are not currently shown, for example when they are on another field group tab or hidden by `conditions`.
+- Fields that have no value are left untouched, so `clearOn` never adds keys to the page data.
+- `clearOn` does not run when switching to a different block or page context, or when repeater items are added, removed or reordered. It only runs when a watched key changes while editing the same data object.
 
 ## Repeater Item Labels
 

@@ -300,30 +300,31 @@ createField.custom({
 
 All field types accept these common options:
 
-| Option               | Type                                                    | Description                                                                                     |
-| -------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `label`              | `string`                                                | Field label                                                                                     |
-| `description`        | `string`                                                | Help text below field                                                                           |
-| `placeholder`        | `string`                                                | Input placeholder                                                                               |
-| `required`           | `boolean`                                               | Whether field is required                                                                       |
-| `default`            | `any`                                                   | Default value                                                                                   |
-| `hidden`             | `boolean`                                               | Hide field from editor                                                                          |
-| `group`              | `string`                                                | Group field in sidebar                                                                          |
-| `clearable`          | `boolean`                                               | Show clear button                                                                               |
-| `validator`          | `ValidatorFunction`                                     | Custom validation function                                                                      |
-| `conditions`         | `(blockData: any) => boolean`                           | Show/hide field based on block data. See [Conditional Fields](/guide/fields#conditional-fields) |
-| `minLength`          | `number`                                                | Minimum string length                                                                           |
-| `maxLength`          | `number`                                                | Maximum string length                                                                           |
-| `min`                | `number`                                                | Minimum numeric value                                                                           |
-| `max`                | `number`                                                | Maximum numeric value                                                                           |
-| `step`               | `number`                                                | Step for number/range                                                                           |
-| `rows`               | `number`                                                | Rows for textarea                                                                               |
-| `minItems`           | `number`                                                | Minimum repeater items                                                                          |
-| `maxItems`           | `number`                                                | Maximum repeater items                                                                          |
-| `repeaterFieldLabel` | `string \| ((item, index, parentBlockData?) => string)` | Repeater item title: field key or function (repeater type)                                      |
-| `component`          | `Component`                                             | Custom component (for custom type)                                                              |
-| `valueSuffix`        | `string`                                                | Suffix for range value (e.g., "px", "%")                                                        |
-| `responsive`         | `boolean`                                               | Whether image is responsive (image type)                                                        |
+| Option               | Type                                                    | Description                                                                                                            |
+| -------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `label`              | `string`                                                | Field label                                                                                                            |
+| `description`        | `string`                                                | Help text below field                                                                                                  |
+| `placeholder`        | `string`                                                | Input placeholder                                                                                                      |
+| `required`           | `boolean`                                               | Whether field is required                                                                                              |
+| `default`            | `any`                                                   | Default value                                                                                                          |
+| `hidden`             | `boolean`                                               | Hide field from editor                                                                                                 |
+| `group`              | `string`                                                | Group field in sidebar                                                                                                 |
+| `clearable`          | `boolean`                                               | Show clear button                                                                                                      |
+| `clearOn`            | `string \| string[]`                                    | Clear this field when sibling key(s) change. See [Clearing Fields](/guide/fields#clearing-fields-when-another-changes) |
+| `validator`          | `ValidatorFunction`                                     | Custom validation function                                                                                             |
+| `conditions`         | `(blockData: any) => boolean`                           | Show/hide field based on block data. See [Conditional Fields](/guide/fields#conditional-fields)                        |
+| `minLength`          | `number`                                                | Minimum string length                                                                                                  |
+| `maxLength`          | `number`                                                | Maximum string length                                                                                                  |
+| `min`                | `number`                                                | Minimum numeric value                                                                                                  |
+| `max`                | `number`                                                | Maximum numeric value                                                                                                  |
+| `step`               | `number`                                                | Step for number/range                                                                                                  |
+| `rows`               | `number`                                                | Rows for textarea                                                                                                      |
+| `minItems`           | `number`                                                | Minimum repeater items                                                                                                 |
+| `maxItems`           | `number`                                                | Maximum repeater items                                                                                                 |
+| `repeaterFieldLabel` | `string \| ((item, index, parentBlockData?) => string)` | Repeater item title: field key or function (repeater type)                                                             |
+| `component`          | `Component`                                             | Custom component (for custom type)                                                                                     |
+| `valueSuffix`        | `string`                                                | Suffix for range value (e.g., "px", "%")                                                                               |
+| `responsive`         | `boolean`                                               | Whether image is responsive (image type)                                                                               |
 
 ## Complete Example
 
